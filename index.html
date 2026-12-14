@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>里長與長輩專屬｜紅藍綠作息行事曆</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #f3f8f4;
+      --bg-card: #ffffff;
+      --primary: #2e6f56;
+      --primary-light: #e2efe9;
+      --text-dark: #1f2924;
+      --text-muted: #52635b;
+      --border: #d5e2db;
+
+      --red-bg: #ffe5e5;
+      --red-border: #e05252;
+      --red-text: #a81c1c;
+
+      --blue-bg: #dbeafe;
+      --blue-border: #2563eb;
+      --blue-text: #1d4ed8;
+
+      --green-bg: #e3f9e5;
+      --green-border: #38a169;
+      --green-text: #1c643b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* 頂部標題與日期控制區 */
+    header {
+      background: var(--bg-card);
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(46, 111, 86, 0.08);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .today-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    /* 控制列：年月日選擇、時間範圍、睡眠時間 */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #f8fbf9;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    label {
+      font-weight: bold;
+      color: var(--text-muted);
+    }
+
+    select, button {
+      font-size: 18px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #b8cbc1;
+      background: #fff;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    button {
+      font-weight: bold;
+      transition: all 0.15s;
+    }
+
+    button:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-blue {
+      background: var(--blue-border);
+      color: #fff;
+      border-color: var(--blue-border);
+    }
+
+    /* 狀態圖例說明 */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-right-box {
+      margin-left: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .urgent-contact-text {
+      font-size: 22px;
+      color: var(--red-text);
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    /* 週行事曆表格區（週一至週六，共 6 天） */
+    .calendar-wrapper {
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(46, 111, 86, 0.08);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: top;
+    }
+
+    thead th {
+      background: #edf5f0;
+      padding: 14px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    thead th.is-today {
+      background: #d5ece0;
+      border-bottom: 4px solid var(--primary);
+    }
+
+    thead th.is-selected {
+      outline: 3px solid var(--primary);
+      outline-offset: -3px;
+    }
+
+    .day-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--text-dark);
+    }
+
+    .day-date {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* 一鍵套用整天按鈕 */
+    .quick-fill {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .quick-btn {
+      font-size: 13px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.15);
+      font-weight: bold;
+    }
+
+    .time-col {
+      width: 96px;
+      min-width: 96px;
+      background: #f8fbf9;
+      font-weight: bold;
+      font-size: 18px;
+      color: var(--primary);
+      vertical-align: middle;
+      padding: 12px 6px;
+      position: sticky;
+      left: 0;
+      z-index: 5;
+    }
+
+    thead th.time-col {
+      z-index: 15;
+    }
+
+    /* 時段格子 */
+    .slot-cell {
+      padding: 8px;
+      height: 86px;
+      cursor: pointer;
+      transition: transform 0.1s;
+      user-select: none;
+      position: relative;
+    }
+
+    .slot-cell:hover {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    .slot-cell.readonly-cell {
+      cursor: default;
+    }
+
+    .slot-cell.readonly-cell:hover {
+      box-shadow: none;
+    }
+
+    .status-none {
+      background: #ffffff;
+      color: #8c9c94;
+    }
+
+    .status-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-left: 5px solid var(--red-border);
+    }
+
+    .status-blue {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-left: 5px solid var(--blue-border);
+    }
+
+    .status-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-left: 5px solid var(--green-border);
+    }
+
+    .slot-status-label {
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .note-btn {
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      color: var(--text-dark);
+    }
+
+    .slot-note-text {
+      font-size: 15px;
+      font-weight: bold;
+      text-align: left;
+      word-break: break-word;
+      margin-top: 4px;
+      padding: 2px 4px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 4px;
+    }
+
+    /* 彈出備註與修改名稱視窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      padding: 24px;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .modal input[type="text"],
+    .modal input[type="password"] {
+      width: 100%;
+      font-size: 20px;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .preset-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .preset-tag {
+      font-size: 15px;
+      padding: 6px 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* 起始遮罩層 */
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-main);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .entry-overlay.hidden {
+      display: none;
+    }
+
+    .entry-box {
+      background: var(--bg-card);
+      padding: 32px 24px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(46, 111, 86, 0.12);
+      border: 1px solid var(--border);
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      margin: auto;
+    }
+
+    .role-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .role-btns button {
+      flex: 1;
+      padding: 16px 10px;
+      font-size: 19px;
+      min-height: 56px;
+    }
+
+    .role-switch-inline {
+      font-size: 15px;
+      padding: 8px 12px;
+    }
+
+    #qrcodeBox img, #qrcodeBox canvas {
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* 手機版專屬流暢優化 */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+        font-size: 16px;
+      }
+      header {
+        padding: 14px 16px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .today-badge {
+        font-size: 15px;
+        padding: 5px 10px;
+      }
+      .control-group {
+        width: 100%;
+        padding: 8px 10px;
+      }
+      select, button {
+        font-size: 16px;
+        padding: 8px 10px;
+      }
+      .legend-right-box {
+        margin-left: 0;
+        align-items: flex-start;
+        width: 100%;
+        margin-top: 4px;
+      }
+      .urgent-contact-text {
+        font-size: 19px;
+      }
+      .entry-box {
+        padding: 24px 18px;
+      }
+      .role-btns {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 起始首頁與身份選擇遮罩（電腦與手機掃描 QR Code 皆從此畫面開始） -->
+<div class="entry-overlay" id="entryOverlay">
+  <div class="entry-box" id="stepWelcome">
+    <div style="display:flex; justify-content:center; gap:10px; margin-bottom:14px;">
+      <span class="dot" style="width:20px; height:20px; background:var(--red-border);"></span>
+      <span class="dot" style="width:20px; height:20px; background:var(--blue-border);"></span>
+      <span class="dot" style="width:20px; height:20px; background:var(--green-border);"></span>
+    </div>
+    <h2 style="margin:0 0 10px; font-size:28px; color:var(--primary);">紅藍綠作息行事曆</h2>
+    <p style="margin:0 0 22px; color:var(--text-muted); font-size:17px;">點擊開始進入系統，或使用手機掃描下方 QR Code</p>
+    <button type="button" class="btn-primary" style="width:100%; padding:14px; font-size:20px;" id="btnStart">點擊開始</button>
+
+    <div style="margin-top:24px; padding-top:20px; border-top:1px dashed var(--border);">
+      <div style="font-size:16px; font-weight:bold; color:var(--text-muted); margin-bottom:10px;">📱 手機掃描 QR Code</div>
+      <div id="qrcodeBox" style="display:inline-block; padding:12px; background:#fff; border:1px solid var(--border); border-radius:12px;"></div>
+    </div>
+  </div>
+
+  <div class="entry-box" id="stepRole" style="display:none;">
+    <h2 style="margin:0 0 8px; font-size:24px; color:var(--primary);">請選擇您的身份</h2>
+    <p style="margin:0; color:var(--text-muted); font-size:16px;">訪客僅供檢視與調整查詢日期；作者需輸入驗證名稱</p>
+
+    <div class="role-btns">
+      <button type="button" id="btnChooseVisitor">👀 訪客</button>
+      <button type="button" class="btn-primary" id="btnChooseAuthor">✍️ 作者</button>
+    </div>
+
+    <div id="authorInputWrap" style="display:none; margin-top:20px; padding-top:16px; border-top:1px solid var(--border); text-align:left;">
+      <label for="authorNameField" style="font-size:16px;">請輸入作者名稱：</label>
+      <input type="password" id="authorNameField" placeholder="請輸入驗證名稱" autocomplete="off" style="width:100%; font-size:18px; padding:10px 12px; border:2px solid var(--border); border-radius:10px; margin:8px 0 10px;" />
+      <div id="authorErrText" style="display:none; color:var(--red-text); font-size:15px; font-weight:bold; margin-bottom:10px;">驗證未通過，請重新確認輸入內容。</div>
+      <button type="button" class="btn-primary" style="width:100%;" id="btnVerifyAuthor">確認進入</button>
+    </div>
+
+    <div style="margin-top:18px;">
+      <button type="button" style="font-size:15px; padding:8px 16px;" id="btnBackWelcome">← 返回首頁</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="header-top">
+      <h1>🌿 紅藍綠作息行事曆</h1>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <span id="roleStatusBadge" class="today-badge">👀 訪客模式（僅供檢視）</span>
+        <div class="today-badge" id="todayBanner">今天是：載入中...</div>
+        <button type="button" class="role-switch-inline" id="btnSwitchRole">切換身份 / QR Code</button>
+        <button type="button" class="role-switch-inline btn-primary" id="btnChangeAuthorName" style="display:none;">修改驗證名稱</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <!-- 年月日挑選（已排除所有禮拜天日期） -->
+      <div class="control-group">
+        <label>跳轉日期：</label>
+        <select id="yearSelect"></select> 年
+        <select id="monthSelect"></select> 月
+        <select id="daySelect"></select> 日
+        <button class="btn-primary" id="btnToday">回到今天</button>
+      </div>
+
+      <!-- 每日顯示時間範圍（預設 00:00 至 23:00 完整 24 小時） -->
+      <div class="control-group">
+        <label>顯示時段：</label>
+        <select id="startHourSelect"></select> 至
+        <select id="endHourSelect"></select>
+      </div>
+
+      <!-- 睡眠時間設定區（僅作者模式顯示，設定後睡眠時段自動套用藍燈） -->
+      <div class="control-group" id="sleepControlGroup" style="display:none; background:var(--blue-bg); border-color:var(--blue-border);">
+        <label style="color:var(--blue-text);">🛌 睡眠時間：</label>
+        <select id="sleepStartSelect"></select> 至
+        <select id="sleepEndSelect"></select>
+        <button type="button" class="btn-blue" id="btnApplySleepWeek">套用本週藍燈</button>
+      </div>
+    </div>
+
+    <!-- 顏色圖例與右側提示區 -->
+    <div class="legend">
+      <div class="legend-item" style="background: var(--red-bg); color: var(--red-text);">
+        <span class="dot" style="background: var(--red-border);"></span>
+        紅燈：忙碌 / 重要行程
+      </div>
+      <div class="legend-item" style="background: var(--blue-bg); color: var(--blue-text);">
+        <span class="dot" style="background: var(--blue-border);"></span>
+        藍燈：睡眠時間
+      </div>
+      <div class="legend-item" style="background: var(--green-bg); color: var(--green-text);">
+        <span class="dot" style="background: var(--green-border);"></span>
+        綠燈：有空 / 可安排活動
+      </div>
+      <div class="legend-right-box">
+        <div class="urgent-contact-text">如有急事 還是可撥打里長電話：09xxxxxxxx</div>
+        <div id="editHintBar" style="font-size:16px; color:var(--text-muted); font-weight:bold;">
+          💡 點擊格子可切換顏色，點「備註」可寫字
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="calendar-wrapper">
+    <table>
+      <thead id="calendarHead"></thead>
+      <tbody id="calendarBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 編輯時段備註彈窗（僅作者可開啟） -->
+<div class="modal-backdrop" id="noteModal">
+  <div class="modal">
+    <h2 id="modalTitle">編輯時段備註</h2>
+    <input type="text" id="noteInput" placeholder="請輸入備註內容..." />
+    <div class="preset-tags">
+      <button type="button" class="preset-tag" onclick="addPresetTag('看醫生')">看醫生</button>
+      <button type="button" class="preset-tag" onclick="addPresetTag('量血壓')">量血壓</button>
+      <button type="button" class="preset-tag" onclick="addPresetTag('里民活動')">里民活動</button>
+      <button type="button" class="preset-tag" onclick="addPresetTag('巡守服務')">巡守服務</button>
+      <button type="button" class="preset-tag" onclick="addPresetTag('睡眠休息')">睡眠休息</button>
+      <button type="button" class="preset-tag" onclick="addPresetTag('家人聚餐')">家人聚餐</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" onclick="closeNoteModal()">取消</button>
+      <button type="button" style="color: var(--red-text);" onclick="clearNoteInput()">清除文字</button>
+      <button type="button" class="btn-primary" onclick="saveNote()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 修改作者驗證名稱彈窗（僅作者可開啟） -->
+<div class="modal-backdrop" id="authorNameModal">
+  <div class="modal">
+    <h2>修改作者驗證名稱</h2>
+    <p style="margin:0 0 8px; color:var(--text-muted); font-size:16px;">請輸入新的作者驗證名稱，儲存後下次登入請使用新名稱：</p>
+    <input type="text" id="newAuthorNameInput" placeholder="請輸入新的驗證名稱..." autocomplete="off" />
+    <div id="newAuthorNameErr" style="display:none; color:var(--red-text); font-size:15px; font-weight:bold; margin:-8px 0 12px;">名稱不可為空白！</div>
+    <div class="modal-actions">
+      <button type="button" id="btnCancelAuthorName">取消</button>
+      <button type="button" class="btn-primary" id="btnSaveAuthorName">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 【雲端同步設定】填入 Firebase Realtime Database 網址即可跨裝置同步
+  // =========================================================================
+  const FIREBASE_DB_URL = "YOUR_FIREBASE_DATABASE_URL";
+
+  let currentAuthorKey = "Melody"; // 預設驗證名稱為 Melody，作者可於右上角修改並儲存
+  let currentRole = "visitor";     // 預設嚴格為訪客唯讀
+  let scheduleData = {};
+  let sleepConfig = { start: 23, end: 6 };
+  let selectedDate = new Date();
+  let editingTarget = null;
+  let syncTimer = null;
+
+  const isCloudEnabled = FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("https://");
+
+  function renderQrCode() {
+    // 動態抓取目前網頁實際網址並加上版本時間戳，強制手機瀏覽器載入最新版、不讀舊快取
+    let baseUrl = "https://412066.github.io/RAG-Status-Calendar/";
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      baseUrl = window.location.origin + window.location.pathname;
+    }
+    const freshScanUrl = baseUrl + "?v=" + Date.now();
+
+    const box = document.getElementById("qrcodeBox");
+    box.innerHTML = "";
+
+    if (typeof QRCode !== "undefined") {
+      new QRCode(box, {
+        text: freshScanUrl,
+        width: 180,
+        height: 180,
+        colorDark: "#2e6f56",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      const img = document.createElement("img");
+      img.alt = "QR Code";
+      img.style.width = "180px";
+      img.style.height = "180px";
+      img.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=2e6f56&data=" + encodeURIComponent(freshScanUrl);
+      box.appendChild(img);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    // 確保一開啟頁面必定顯示第一頁（首頁 + 點擊開始 + QR Code）
+    document.getElementById("entryOverlay").classList.remove("hidden");
+    document.getElementById("stepWelcome").style.display = "block";
+    document.getElementById("stepRole").style.display = "none";
+
+    renderQrCode();
+    bindEntryEvents();
+    bindAuthorNameModalEvents();
+    initControls();
+    initSync();
+  });
+
+  function bindEntryEvents() {
+    document.getElementById("btnStart").addEventListener("click", () => {
+      document.getElementById("stepWelcome").style.display = "none";
+      document.getElementById("stepRole").style.display = "block";
+      document.getElementById("authorInputWrap").style.display = "none";
+      document.getElementById("authorErrText").style.display = "none";
+      document.getElementById("authorNameField").value = "";
+    });
+
+    document.getElementById("btnBackWelcome").addEventListener("click", () => {
+      document.getElementById("stepRole").style.display = "none";
+      document.getElementById("stepWelcome").style.display = "block";
+      renderQrCode();
+    });
+
+    document.getElementById("btnChooseVisitor").addEventListener("click", () => {
+      currentRole = "visitor";
+      enterCalendar();
+    });
+
+    document.getElementById("btnChooseAuthor").addEventListener("click", () => {
+      document.getElementById("authorInputWrap").style.display = "block";
+      document.getElementById("authorNameField").focus();
+    });
+
+    document.getElementById("btnVerifyAuthor").addEventListener("click", checkAuthorInput);
+    document.getElementById("authorNameField").addEventListener("keyup", (e) => {
+      if (e.key === "Enter") checkAuthorInput();
+    });
+
+    document.getElementById("btnSwitchRole").addEventListener("click", () => {
+      currentRole = "visitor";
+      closeNoteModal();
+      closeAuthorNameModal();
+      document.getElementById("stepRole").style.display = "none";
+      document.getElementById("stepWelcome").style.display = "block";
+      document.getElementById("entryOverlay").classList.remove("hidden");
+      renderQrCode();
+    });
+  }
+
+  function bindAuthorNameModalEvents() {
+    document.getElementById("btnChangeAuthorName").addEventListener("click", () => {
+      if (currentRole !== "author") return;
+      document.getElementById("newAuthorNameInput").value = currentAuthorKey;
+      document.getElementById("newAuthorNameErr").style.display = "none";
+      document.getElementById("authorNameModal").classList.add("active");
+      document.getElementById("newAuthorNameInput").focus();
+    });
+
+    document.getElementById("btnCancelAuthorName").addEventListener("click", closeAuthorNameModal);
+
+    document.getElementById("btnSaveAuthorName").addEventListener("click", saveNewAuthorName);
+    document.getElementById("newAuthorNameInput").addEventListener("keyup", (e) => {
+      if (e.key === "Enter") saveNewAuthorName();
+    });
+  }
+
+  function closeAuthorNameModal() {
+    document.getElementById("authorNameModal").classList.remove("active");
+  }
+
+  function saveNewAuthorName() {
+    if (currentRole !== "author") return;
+    const newVal = document.getElementById("newAuthorNameInput").value.trim();
+    if (!newVal) {
+      document.getElementById("newAuthorNameErr").style.display = "block";
+      return;
+    }
+    currentAuthorKey = newVal;
+    document.getElementById("newAuthorNameErr").style.display = "none";
+    saveData();
+    closeAuthorNameModal();
+    alert("作者驗證名稱已更新並存檔！下次登入請輸入新的驗證名稱。");
+  }
+
+  function checkAuthorInput() {
+    const val = document.getElementById("authorNameField").value.trim();
+    if (val && val.toLowerCase() === currentAuthorKey.toLowerCase()) {
+      currentRole = "author";
+      document.getElementById("authorErrText").style.display = "none";
+      document.getElementById("authorNameField").value = "";
+      enterCalendar();
+    } else {
+      currentRole = "visitor";
+      document.getElementById("authorErrText").style.display = "block";
+    }
+  }
+
+  function enterCalendar() {
+    const badge = document.getElementById("roleStatusBadge");
+    const hint = document.getElementById("editHintBar");
+    const sleepGroup = document.getElementById("sleepControlGroup");
+    const changeNameBtn = document.getElementById("btnChangeAuthorName");
+
+    if (currentRole === "author") {
+      badge.textContent = "✍️ 作者模式（可編輯）";
+      badge.style.background = "var(--green-bg)";
+      badge.style.color = "var(--green-text)";
+      hint.textContent = "💡 點擊格子可切換顏色，點「備註」可寫字";
+      sleepGroup.style.display = "flex";
+      changeNameBtn.style.display = "inline-block";
+    } else {
+      badge.textContent = "👀 訪客模式（僅供檢視）";
+      badge.style.background = "var(--primary-light)";
+      badge.style.color = "var(--primary)";
+      hint.textContent = "ℹ️ 訪客模式：僅供檢視與調整查詢日期（無法修改行程）";
+      sleepGroup.style.display = "none";
+      changeNameBtn.style.display = "none";
+    }
+
+    document.getElementById("entryOverlay").classList.add("hidden");
+    renderCalendar();
+  }
+
+  function initSync() {
+    if (isCloudEnabled) {
+      fetchCloud();
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(fetchCloud, 3000);
+    } else {
+      try {
+        const saved = localStorage.getItem("melody_weekly_rag_calendar_v3");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          scheduleData = parsed.scheduleData || {};
+          if (parsed.sleepConfig) {
+            sleepConfig = parsed.sleepConfig;
+            document.getElementById("sleepStartSelect").value = sleepConfig.start;
+            document.getElementById("sleepEndSelect").value = sleepConfig.end;
+          }
+          if (parsed.authorKey && typeof parsed.authorKey === "string") {
+            currentAuthorKey = parsed.authorKey;
+          }
+        }
+      } catch (e) {
+        scheduleData = {};
+      }
+      renderCalendar();
+    }
+  }
+
+  async function fetchCloud() {
+    try {
+      const url = FIREBASE_DB_URL.replace(/\/$/, "") + "/melody_weekly_calendar_v3.json";
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data) {
+        scheduleData = data.scheduleData || {};
+        if (data.sleepConfig) {
+          sleepConfig = data.sleepConfig;
+          document.getElementById("sleepStartSelect").value = sleepConfig.start;
+          document.getElementById("sleepEndSelect").value = sleepConfig.end;
+        }
+        if (data.authorKey && typeof data.authorKey === "string") {
+          currentAuthorKey = data.authorKey;
+        }
+      }
+      renderCalendar();
+    } catch (e) {}
+  }
+
+  async function saveData() {
+    if (currentRole !== "author") return;
+    const payload = { scheduleData, sleepConfig, authorKey: currentAuthorKey };
+    if (isCloudEnabled) {
+      try {
+        const url = FIREBASE_DB_URL.replace(/\/$/, "") + "/melody_weekly_calendar_v3.json";
+        await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    } else {
+      try {
+        localStorage.setItem("melody_weekly_rag_calendar_v3", JSON.stringify(payload));
+      } catch (e) {}
+    }
+  }
+
+  function isSleepHour(hour) {
+    const s = parseInt(sleepConfig.start, 10);
+    const e = parseInt(sleepConfig.end, 10);
+    if (s <= e) {
+      return hour >= s && hour <= e;
+    } else {
+      return hour >= s || hour <= e;
+    }
+  }
+
+  function initControls() {
+    const today = new Date();
+    const weekNames = ["日", "一", "二", "三", "四", "五", "六"];
+    document.getElementById("todayBanner").textContent =
+      `今天是：${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日（星期${weekNames[today.getDay()]}）`;
+
+    const ySel = document.getElementById("yearSelect");
+    const mSel = document.getElementById("monthSelect");
+    for (let y = today.getFullYear() - 2; y <= today.getFullYear() + 3; y++) {
+      ySel.add(new Option(y, y));
+    }
+    for (let m = 1; m <= 12; m++) {
+      mSel.add(new Option(m, m));
+    }
+
+    const sSel = document.getElementById("startHourSelect");
+    const eSel = document.getElementById("endHourSelect");
+    const sleepSSel = document.getElementById("sleepStartSelect");
+    const sleepESel = document.getElementById("sleepEndSelect");
+
+    for (let h = 0; h <= 23; h++) {
+      const label = `${String(h).padStart(2, "0")}:00`;
+      sSel.add(new Option(label, h));
+      eSel.add(new Option(label, h));
+      sleepSSel.add(new Option(label, h));
+      sleepESel.add(new Option(label, h));
+    }
+
+    sSel.value = 0;
+    eSel.value = 23;
+
+    sleepSSel.value = sleepConfig.start;
+    sleepESel.value = sleepConfig.end;
+
+    ySel.addEventListener("change", () => {
+      syncDayDropdown();
+      updateSelectedDateFromDropdowns();
+      renderCalendar();
+    });
+
+    mSel.addEventListener("change", () => {
+      syncDayDropdown();
+      updateSelectedDateFromDropdowns();
+      renderCalendar();
+    });
+
+    document.getElementById("daySelect").addEventListener("change", () => {
+      updateSelectedDateFromDropdowns();
+      renderCalendar();
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      setSelectedDate(new Date());
+      renderCalendar();
+    });
+
+    sSel.addEventListener("change", renderCalendar);
+    eSel.addEventListener("change", renderCalendar);
+
+    sleepSSel.addEventListener("change", () => {
+      if (currentRole !== "author") return;
+      sleepConfig.start = parseInt(sleepSSel.value, 10);
+      applySleepToCurrentWeek();
+    });
+
+    sleepESel.addEventListener("change", () => {
+      if (currentRole !== "author") return;
+      sleepConfig.end = parseInt(sleepESel.value, 10);
+      applySleepToCurrentWeek();
+    });
+
+    document.getElementById("btnApplySleepWeek").addEventListener("click", () => {
+      if (currentRole !== "author") return;
+      sleepConfig.start = parseInt(sleepSSel.value, 10);
+      sleepConfig.end = parseInt(sleepESel.value, 10);
+      applySleepToCurrentWeek();
+    });
+
+    setSelectedDate(today);
+  }
+
+  function applySleepToCurrentWeek() {
+    if (currentRole !== "author") return;
+    const weekDates = getWeekDates(selectedDate);
+    weekDates.forEach(d => {
+      const dKey = formatDateKey(d);
+      if (!scheduleData[dKey]) scheduleData[dKey] = {};
+      for (let h = 0; h <= 23; h++) {
+        const hKey = String(h);
+        const cur = scheduleData[dKey][hKey] || { status: "none", note: "" };
+        if (isSleepHour(h)) {
+          scheduleData[dKey][hKey] = { status: "blue", note: cur.note || "" };
+        } else if (cur.status === "blue") {
+          scheduleData[dKey][hKey] = { status: "none", note: cur.note || "" };
+        }
+      }
+    });
+    saveData();
+    renderCalendar();
+  }
+
+  function setSelectedDate(dateObj) {
+    const cleanDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    if (cleanDate.getDay() === 0) {
+      cleanDate.setDate(cleanDate.getDate() - 1);
+    }
+    selectedDate = cleanDate;
+    document.getElementById("yearSelect").value = selectedDate.getFullYear();
+    document.getElementById("monthSelect").value = selectedDate.getMonth() + 1;
+    syncDayDropdown(selectedDate.getDate());
+  }
+
+  function syncDayDropdown(preferDay) {
+    const y = parseInt(document.getElementById("yearSelect").value, 10);
+    const m = parseInt(document.getElementById("monthSelect").value, 10);
+    const dSel = document.getElementById("daySelect");
+    const currentVal = preferDay || parseInt(dSel.value, 10) || 1;
+    const maxDays = new Date(y, m, 0).getDate();
+
+    dSel.innerHTML = "";
+    const validDays = [];
+    for (let d = 1; d <= maxDays; d++) {
+      const checkDate = new Date(y, m - 1, d);
+      if (checkDate.getDay() !== 0) {
+        dSel.add(new Option(d, d));
+        validDays.push(d);
+      }
+    }
+
+    if (validDays.includes(currentVal)) {
+      dSel.value = currentVal;
+    } else if (validDays.length > 0) {
+      const closest = validDays.reduce((prev, curr) =>
+        Math.abs(curr - currentVal) < Math.abs(prev - currentVal) ? curr : prev
+      );
+      dSel.value = closest;
+    }
+  }
+
+  function updateSelectedDateFromDropdowns() {
+    const y = parseInt(document.getElementById("yearSelect").value, 10);
+    const m = parseInt(document.getElementById("monthSelect").value, 10) - 1;
+    const d = parseInt(document.getElementById("daySelect").value, 10);
+    selectedDate = new Date(y, m, d);
+  }
+
+  function formatDateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getWeekDates(baseDate) {
+    const dayOfWeek = baseDate.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + diffToMonday);
+    const week = [];
+    for (let i = 0; i < 6; i++) {
+      week.push(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
+    }
+    return week;
+  }
+
+  function normalizeStatus(st) {
+    if (st === "yellow") return "blue";
+    if (st === "red" || st === "blue" || st === "green" || st === "none") return st;
+    return "none";
+  }
+
+  function renderCalendar() {
+    const headEl = document.getElementById("calendarHead");
+    const bodyEl = document.getElementById("calendarBody");
+    headEl.innerHTML = "";
+    bodyEl.innerHTML = "";
+
+    const weekDates = getWeekDates(selectedDate);
+    const todayKey = formatDateKey(new Date());
+    const selectedKey = formatDateKey(selectedDate);
+    const weekLabels = ["週一", "週二", "週三", "週四", "週五", "週六"];
+    const isAuthor = (currentRole === "author");
+
+    let startH = parseInt(document.getElementById("startHourSelect").value, 10);
+    let endH = parseInt(document.getElementById("endHourSelect").value, 10);
+    if (startH > endH) {
+      const tmp = startH;
+      startH = endH;
+      endH = tmp;
+    }
+
+    const trHead = document.createElement("tr");
+    const thCorner = document.createElement("th");
+    thCorner.className = "time-col";
+    thCorner.textContent = "時段";
+    trHead.appendChild(thCorner);
+
+    weekDates.forEach((d, idx) => {
+      const dKey = formatDateKey(d);
+      const th = document.createElement("th");
+      if (dKey === todayKey) th.classList.add("is-today");
+      if (dKey === selectedKey) th.classList.add("is-selected");
+
+      const titleDiv = document.createElement("div");
+      titleDiv.className = "day-title";
+      titleDiv.textContent = weekLabels[idx];
+
+      const dateDiv = document.createElement("div");
+      dateDiv.className = "day-date";
+      dateDiv.textContent = `${d.getMonth() + 1}/${d.getDate()}`;
+
+      th.appendChild(titleDiv);
+      th.appendChild(dateDiv);
+
+      if (isAuthor) {
+        const quickDiv = document.createElement("div");
+        quickDiv.className = "quick-fill";
+
+        const btns = [
+          { status: "red", text: "全紅", bg: "var(--red-bg)", color: "var(--red-text)" },
+          { status: "blue", text: "全藍", bg: "var(--blue-bg)", color: "var(--blue-text)" },
+          { status: "green", text: "全綠", bg: "var(--green-bg)", color: "var(--green-text)" },
+          { status: "none", text: "清除", bg: "#fff", color: "var(--text-muted)" }
+        ];
+
+        btns.forEach(b => {
+          const btn = document.createElement("button");
+          btn.className = "quick-btn";
+          btn.textContent = b.text;
+          btn.style.background = b.bg;
+          btn.style.color = b.color;
+          btn.onclick = () => fillWholeDay(dKey, startH, endH, b.status);
+          quickDiv.appendChild(btn);
+        });
+
+        th.appendChild(quickDiv);
+      }
+
+      trHead.appendChild(th);
+    });
+    headEl.appendChild(trHead);
+
+    const statusLabels = {
+      none: "未設定",
+      red: "🔴 忙碌",
+      blue: "🔵 睡眠",
+      green: "🟢 有空"
+    };
+
+    for (let h = startH; h <= endH; h++) {
+      const tr = document.createElement("tr");
+      const tdTime = document.createElement("td");
+      tdTime.className = "time-col";
+      tdTime.textContent = `${String(h).padStart(2, "0")}:00`;
+      tr.appendChild(tdTime);
+
+      weekDates.forEach(d => {
+        const dKey = formatDateKey(d);
+        const dayRecord = scheduleData[dKey] || {};
+        const rawSlot = dayRecord[String(h)];
+        const defaultStatus = isSleepHour(h) ? "blue" : "none";
+        const currentStatus = rawSlot ? normalizeStatus(rawSlot.status) : defaultStatus;
+        const currentNote = rawSlot ? (rawSlot.note || "") : "";
+
+        const td = document.createElement("td");
+        td.className = `slot-cell status-${currentStatus}${isAuthor ? "" : " readonly-cell"}`;
+
+        const labelRow = document.createElement("div");
+        labelRow.className = "slot-status-label";
+
+        const statusSpan = document.createElement("span");
+        statusSpan.textContent = statusLabels[currentStatus] || "未設定";
+        labelRow.appendChild(statusSpan);
+
+        if (isAuthor) {
+          const noteBtn = document.createElement("button");
+          noteBtn.className = "note-btn";
+          noteBtn.textContent = "備註";
+          noteBtn.onclick = (e) => {
+            e.stopPropagation();
+            openNoteModal(dKey, h);
+          };
+          labelRow.appendChild(noteBtn);
+
+          td.onclick = () => cycleSlotStatus(dKey, h);
+        }
+
+        td.appendChild(labelRow);
+
+        if (currentNote) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "slot-note-text";
+          noteDiv.textContent = currentNote;
+          td.appendChild(noteDiv);
+        }
+
+        tr.appendChild(td);
+      });
+
+      bodyEl.appendChild(tr);
+    }
+  }
+
+  function cycleSlotStatus(dateKey, hour) {
+    if (currentRole !== "author") return;
+    if (!scheduleData[dateKey]) scheduleData[dateKey] = {};
+    const hKey = String(hour);
+    const defaultStatus = isSleepHour(hour) ? "blue" : "none";
+    const raw = scheduleData[dateKey][hKey];
+    const curStatus = raw ? normalizeStatus(raw.status) : defaultStatus;
+    const curNote = raw ? (raw.note || "") : "";
+
+    const seq = ["none", "green", "blue", "red"];
+    const nextStatus = seq[(seq.indexOf(curStatus) + 1) % seq.length];
+
+    scheduleData[dateKey][hKey] = {
+      status: nextStatus,
+      note: curNote
+    };
+    saveData();
+    renderCalendar();
+  }
+
+  function fillWholeDay(dateKey, startH, endH, status) {
+    if (currentRole !== "author") return;
+    if (!scheduleData[dateKey]) scheduleData[dateKey] = {};
+    for (let h = startH; h <= endH; h++) {
+      const hKey = String(h);
+      const existingNote = (scheduleData[dateKey][hKey] && scheduleData[dateKey][hKey].note) || "";
+      scheduleData[dateKey][hKey] = {
+        status: status,
+        note: status === "none" ? "" : existingNote
+      };
+    }
+    saveData();
+    renderCalendar();
+  }
+
+  function openNoteModal(dateKey, hour) {
+    if (currentRole !== "author") return;
+    editingTarget = { dateKey, hour };
+    const defaultStatus = isSleepHour(hour) ? "blue" : "none";
+    const slot = (scheduleData[dateKey] && scheduleData[dateKey][String(hour)]) || { status: defaultStatus, note: "" };
+    document.getElementById("modalTitle").textContent = `編輯時段備註（${dateKey} ${String(hour).padStart(2, "0")}:00）`;
+    document.getElementById("noteInput").value = slot.note || "";
+    document.getElementById("noteModal").classList.add("active");
+    document.getElementById("noteInput").focus();
+  }
+
+  function closeNoteModal() {
+    document.getElementById("noteModal").classList.remove("active");
+    editingTarget = null;
+  }
+
+  function addPresetTag(text) {
+    if (currentRole !== "author") return;
+    const input = document.getElementById("noteInput");
+    input.value = input.value ? `${input.value}、${text}` : text;
+  }
+
+  function clearNoteInput() {
+    if (currentRole !== "author") return;
+    document.getElementById("noteInput").value = "";
+  }
+
+  function saveNote() {
+    if (currentRole !== "author" || !editingTarget) return;
+    const { dateKey, hour } = editingTarget;
+    if (!scheduleData[dateKey]) scheduleData[dateKey] = {};
+    const hKey = String(hour);
+    const defaultStatus = isSleepHour(hour) ? "blue" : "none";
+    const raw = scheduleData[dateKey][hKey];
+    const curStatus = raw ? normalizeStatus(raw.status) : defaultStatus;
+
+    scheduleData[dateKey][hKey] = {
+      status: curStatus,
+      note: document.getElementById("noteInput").value.trim()
+    };
+    saveData();
+    closeNoteModal();
+    renderCalendar();
+  }
+</script>
+</body>
+</html>
